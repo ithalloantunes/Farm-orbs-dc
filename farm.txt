@@ -6,7 +6,7 @@ let ApplicationStreamingStore = Object.values(wpRequire.c).find(x => x?.exports?
 let RunningGameStore = Object.values(wpRequire.c).find(x => x?.exports?.Ay?.getRunningGames).exports.Ay;
 let QuestsStore = Object.values(wpRequire.c).find(x => x?.exports?.A?.__proto__?.getQuest).exports.A;
 let ChannelStore = Object.values(wpRequire.c).find(x => x?.exports?.A?.__proto__?.getAllThreadsForParent).exports.A;
-let GuildChannelStore = Object.values(wpRequire.c).find(x => x?.exports?.A?.__proto__?.getSFWDefaultChannel).exports.A;
+let GuildChannelStore = Object.values(wpRequire.c).find(x => x?.exports?.Ay?.getSFWDefaultChannel).exports.Ay;
 let FluxDispatcher = Object.values(wpRequire.c).find(x => x?.exports?.h?.__proto__?.flushWaitQueue).exports.h;
 let api = Object.values(wpRequire.c).find(x => x?.exports?.Bo?.get).exports.Bo;
 
@@ -26,7 +26,7 @@ if(quests.length === 0) {
 		const taskConfig = quest.config.taskConfig ?? quest.config.taskConfigV2
 		const taskName = supportedTasks.find(x => taskConfig.tasks[x] != null)
 		const taskData = taskConfig.tasks[taskName]
-		const applicationId = quest.config.application?.id ?? taskData.applications?.[0]?.id
+		const applicationId = taskData.applications[0].id
 		const secondsNeeded = taskData.target
 		let secondsDone = quest.userStatus?.progress?.[taskName]?.value ?? 0
 
@@ -58,7 +58,7 @@ if(quests.length === 0) {
 			console.log(`Simulando vídeo para ${questName}.`)
 		} else if(taskName === "PLAY_ON_DESKTOP") {
 			if(!isApp) {
-				console.log("Isso não funciona mais no navegador para missões que não sejam de vídeo. Use o aplicativo de desktop do Discord para completar a missão", questName, "!")
+				console.log("Isso não funciona mais no navegador para missões que não são de vídeo. Use o aplicativo para desktop do Discord para completar a missão", questName, "!")
 			} else {
 				api.get({url: `/applications/public?application_ids=${applicationId}`}).then(res => {
 					const appData = res.body[0]
@@ -102,12 +102,12 @@ if(quests.length === 0) {
 					}
 					FluxDispatcher.subscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", fn)
 					
-					console.log(`Seu jogo foi simulado como ${appData.name}. Espere mais ${Math.ceil((secondsNeeded - secondsDone) / 60)} minutos.`)
+					console.log(`Simulou seu jogo para ${appData.name}. Aguarde mais ${Math.ceil((secondsNeeded - secondsDone) / 60)} minutos.`)
 				})
 			}
 		} else if(taskName === "STREAM_ON_DESKTOP") {
 			if(!isApp) {
-				console.log("Isso não funciona mais no navegador para missões que não sejam de vídeo. Use o aplicativo de desktop do Discord para completar a missão", questName, "!")
+				console.log("Isso não funciona mais no navegador para missões que não são de vídeo. Use o aplicativo para desktop do Discord para completar a missão", questName, "!")
 			} else {
 				let realFunc = ApplicationStreamingStore.getStreamerActiveStreamMetadata
 				ApplicationStreamingStore.getStreamerActiveStreamMetadata = () => ({
@@ -131,7 +131,7 @@ if(quests.length === 0) {
 				}
 				FluxDispatcher.subscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", fn)
 				
-				console.log(`Sua transmissão foi simulada.. Transmita qualquer janela em um canal de voz por mais ${Math.ceil((secondsNeeded - secondsDone) / 60)} minutos.`)
+				console.log(`Simulou sua transmissão para o jogo alvo. Transmita qualquer janela em um canal de voz por mais ${Math.ceil((secondsNeeded - secondsDone) / 60)} minutos.`)
 				console.log("Lembre-se de que você precisa de pelo menos 1 outra pessoa no canal de voz!")
 			}
 		} else if(taskName === "PLAY_ACTIVITY") {
